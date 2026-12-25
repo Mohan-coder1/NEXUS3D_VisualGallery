@@ -1,0 +1,220 @@
+/* ==========================================================================
+   NEXUS 3D — Responsive Breakpoints (Laptop, Tablet, Mobile)
+   ========================================================================== */
+
+@media (max-width: 1120px) {
+  .hero-content-shell {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .hero-stage-hud {
+    justify-self: start;
+  }
+
+  .about-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-top {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 960px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 84px;
+    gap: 1.1rem;
+  }
+
+  .gallery-card.card--featured,
+  .gallery-card.card--wide {
+    grid-column: span 2;
+    grid-row: span 4;
+  }
+
+  .gallery-card.card--portrait {
+    grid-column: span 1;
+    grid-row: span 5;
+  }
+
+  .gallery-card.card--landscape,
+  .gallery-card.card--square {
+    grid-column: span 1;
+    grid-row: span 4;
+  }
+
+  .lightbox-attribution {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --nav-height: 68px;
+  }
+
+  .container {
+    width: min(100% - 2rem, var(--container-max));
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .nav-pill-btn .nav-fav-label {
+    display: none;
+  }
+
+  .hero {
+    min-height: 92svh;
+    padding-top: calc(var(--nav-height) + 1.5rem);
+    padding-bottom: 4.5rem;
+  }
+
+  .hero-fallback-cards {
+    opacity: 0.35;
+    width: 85vw;
+    right: -10%;
+  }
+
+  .hero-metrics {
+    gap: 1.35rem;
+  }
+
+  .gallery-section {
+    padding-block: 4rem 4.5rem;
+  }
+
+  .gallery-controls {
+    padding: 1rem;
+  }
+
+  .about-section {
+    padding-block: 4.25rem;
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-top {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  /* Lightbox Mobile Touch Controls */
+  .lightbox {
+    padding: 0.9rem 1rem 1.1rem;
+  }
+
+  .lb-btn-text {
+    display: none;
+  }
+
+  .lb-icon-btn {
+    width: 40px;
+    height: 40px;
+    padding-inline: 0;
+  }
+
+  .lightbox-stage {
+    gap: 0.5rem;
+    position: relative;
+  }
+
+  .lightbox-nav-btn {
+    position: absolute;
+    bottom: 0.75rem;
+    width: 44px;
+    height: 44px;
+  }
+
+  #lightbox-prev {
+    left: 0.5rem;
+  }
+
+  #lightbox-next {
+    right: 0.5rem;
+  }
+
+  .lightbox-figure {
+    max-width: 100%;
+  }
+
+  .lightbox-img {
+    max-height: calc(100vh - 280px);
+  }
+
+  .lightbox-caption {
+    padding: 0.85rem 1rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .gallery-grid {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+  }
+
+  .gallery-card,
+  .gallery-card.card--portrait,
+  .gallery-card.card--landscape,
+  .gallery-card.card--square,
+  .gallery-card.card--wide,
+  .gallery-card.card--featured {
+    grid-column: span 1;
+    grid-row: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .gallery-card.card--portrait {
+    aspect-ratio: 4 / 5;
+  }
+
+  .toolbar-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search-box {
+    max-width: none;
+    flex: none;
+    width: 100%;
+  }
+
+  .search-kbd {
+    display: none;
+  }
+
+  .search-input {
+    padding-right: 2.75rem;
+  }
+
+  .toolbar-right {
+    justify-content: space-between;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+  }
+
+  .back-to-top {
+    right: 1rem;
+    bottom: 1rem;
+    width: 42px;
+    height: 42px;
+  }
+}

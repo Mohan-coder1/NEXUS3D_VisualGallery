@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NEXUS 3D — Immersive Visual Gallery</title>
+    <meta
+      name="description"
+      content="NEXUS 3D — Explore Beyond the Frame. An interactive 3D visual photography gallery built with HTML5, CSS3, ES6+, Three.js, GSAP, and Vite."
+    />
+    <meta name="theme-color" content="#08090D" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+    <!-- Typography: Space Grotesk, Inter, JetBrains Mono (non-blocking with system fallbacks) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+
+    <link rel="stylesheet" href="./src/css/style.css" />
+    <link rel="stylesheet" href="./src/css/gallery.css" />
+    <link rel="stylesheet" href="./src/css/responsive.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#gallery">Skip to gallery</a>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <div class="cursor-aura" id="cursor-aura" aria-hidden="true"></div>
+
+    <!-- Glassmorphic Navigation Bar -->
+    <header class="site-header" id="site-header">
+      <div class="container nav-shell">
+        <a href="#hero" class="brand-lockup" aria-label="NEXUS 3D Home">
+          <span class="brand-emblem" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 2.5L20.5 7.4V16.6L12 21.5L3.5 16.6V7.4L12 2.5Z"
+                stroke="url(#nexusLogoGrad)"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M12 12L20.5 7.4M12 12V21.5M12 12L3.5 7.4"
+                stroke="url(#nexusLogoGrad)"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+              <defs>
+                <linearGradient id="nexusLogoGrad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#8B5CF6" />
+                  <stop offset="1" stop-color="#22D3EE" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">NEXUS 3D</span>
+            <span class="brand-sub">Immersive Gallery</span>
+          </span>
+        </a>
+
+        <nav aria-label="Primary navigation">
+          <ul class="nav-links">
+            <li><a href="#hero" class="nav-link is-active" data-nav-target="hero">Showcase</a></li>
+            <li><a href="#gallery" class="nav-link" data-nav-target="gallery">Gallery</a></li>
+            <li><a href="#about" class="nav-link" data-nav-target="about">About</a></li>
+          </ul>
+        </nav>
+
+        <div class="nav-actions">
+          <button
+            type="button"
+            class="nav-pill-btn"
+            id="nav-favorites-btn"
+            aria-pressed="false"
+            aria-label="Filter saved favourite images"
+          >
+            <i data-lucide="heart" aria-hidden="true"></i>
+            <span class="nav-fav-label">Favourites</span>
+            <span class="nav-fav-count" id="nav-fav-count">0</span>
+          </button>
+
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+          >
+            <i data-lucide="menu" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+      <a href="#hero" class="mobile-drawer-link" data-mobile-link>
+        <span>3D Showcase</span>
+        <i data-lucide="compass" aria-hidden="true"></i>
+      </a>
+      <a href="#gallery" class="mobile-drawer-link" data-mobile-link>
+        <span>Visual Gallery</span>
+        <i data-lucide="layout-grid" aria-hidden="true"></i>
+      </a>
+      <button type="button" class="mobile-drawer-link" id="mobile-favorites-link">
+        <span>Saved Favourites</span>
+        <span class="nav-fav-count" id="mobile-fav-count">0</span>
+      </button>
+      <a href="#about" class="mobile-drawer-link" data-mobile-link>
+        <span>About &amp; Architecture</span>
+        <i data-lucide="layers" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <main>
+      <!-- Full-Screen 3D Hero Section -->
+      <section class="hero" id="hero" aria-label="NEXUS 3D Showcase Hero">
+        <div class="hero-backdrop-glow" aria-hidden="true"></div>
+        <div class="hero-grid-lines" aria-hidden="true"></div>
+
+        <!-- Genuine Three.js WebGL Stage -->
+        <div id="hero-canvas-wrap" aria-hidden="true"></div>
+
+        <!-- Graceful CSS 3D Fallback Stage (auto-shown if WebGL unavailable) -->
+        <div class="hero-fallback-stage" aria-hidden="true">
+          <div class="hero-fallback-cards" id="hero-fallback-cards"></div>
+        </div>
+
+        <div class="container hero-content-shell">
+          <div class="hero-copy">
+            <div class="hero-eyebrow gs-hero-reveal">
+              <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+              <span>Spatial Visual Archive &bull; CodeAlpha Task 1</span>
+            </div>
+
+            <h1 class="hero-title gs-hero-reveal">
+              Explore <span class="hero-title-accent">Beyond the Frame.</span>
+            </h1>
+
+            <p class="hero-subtitle gs-hero-reveal">A new dimension of visual storytelling.</p>
+
+            <p class="hero-lead gs-hero-reveal">
+              Navigate curated high-resolution photography suspended inside an interactive WebGL
+              space. Filter across six visual realms, tilt frames in 3D perspective, curate
+              favourites, and inspect every detail in our full-screen lightbox.
+            </p>
+
+            <div class="hero-actions gs-hero-reveal">
+              <a href="#gallery" class="btn-primary" id="hero-explore-btn">
+                <span>Explore Gallery</span>
+                <i data-lucide="arrow-down-right" aria-hidden="true"></i>
+              </a>
+              <button type="button" class="btn-secondary" id="hero-fav-btn">
+                <i data-lucide="heart" aria-hidden="true"></i>
+                <span>View Favourites</span>
+              </button>
+            </div>
+
+            <div class="hero-metrics gs-hero-reveal">
+              <div class="hero-metric">
+                <span class="hero-metric-val" id="hero-total-count">24</span>
+                <span class="hero-metric-label">Curated Works</span>
+              </div>
+              <div class="hero-metric">
+                <span class="hero-metric-val">06</span>
+                <span class="hero-metric-label">Visual Realms</span>
+              </div>
+              <div class="hero-metric">
+                <span class="hero-metric-val" id="hero-engine-label">WebGL 3D</span>
+                <span class="hero-metric-label">Spatial Engine</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-stage-hud gs-hero-reveal">
+            <div class="hero-3d-pill" id="hero-3d-pill">
+              <i data-lucide="sparkles" aria-hidden="true"></i>
+              <span id="hero-3d-status">Move pointer to orbit 3D frames &bull; Click a frame to inspect</span>
+            </div>
+          </div>
+        </div>
+
+        <a href="#gallery" class="scroll-indicator" aria-label="Scroll down to gallery">
+          <span>Scroll</span>
+          <span class="scroll-line" aria-hidden="true"></span>
+        </a>
+      </section>
+
+      <!-- Main 3D Image Gallery Section -->
+      <section class="gallery-section" id="gallery" aria-labelledby="gallery-heading">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Curated Collection</span>
+              <h2 class="section-title" id="gallery-heading">Interactive Visual Gallery</h2>
+            </div>
+            <p class="section-desc">
+              Hover over cards for live 3D perspective tilt, filter across categories, search in
+              real time, or click any frame to launch the full-screen lightbox.
+            </p>
+          </div>
+
+          <!-- Filter, Search & Sort Controls -->
+          <div class="gallery-controls" role="region" aria-label="Gallery filtering and search controls">
+            <div class="category-tabs" id="category-tabs" role="tablist" aria-label="Image categories">
+              <!-- Populated dynamically by filters/gallery controller -->
+            </div>
+
+            <div class="toolbar-row">
+              <div class="search-box" id="search-box">
+                <i data-lucide="search" class="search-icon" aria-hidden="true"></i>
+                <label for="search-input" class="sr-only">Search images by title, category, or photographer</label>
+                <input
+                  type="search"
+                  id="search-input"
+                  class="search-input"
+                  placeholder="Search by title, category, or creator..."
+                  autocomplete="off"
+                />
+                <span class="search-kbd" aria-hidden="true">/</span>
+                <button
+                  type="button"
+                  id="search-clear"
+                  class="search-clear-btn"
+                  aria-label="Clear search query"
+                >
+                  <i data-lucide="x" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <div class="toolbar-right">
+                <p class="results-meta" id="results-meta" aria-live="polite">
+                  Showing <strong>24</strong> of <strong>24</strong> works
+                </p>
+
+                <div class="sort-wrap">
+                  <i data-lucide="arrow-up-down" aria-hidden="true"></i>
+                  <label for="sort-select" class="sr-only">Sort images</label>
+                  <select id="sort-select" class="sort-select" aria-label="Sort gallery images">
+                    <option value="newest">Newest first</option>
+                    <option value="az">Alphabetical A–Z</option>
+                    <option value="za">Alphabetical Z–A</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Asymmetric / Masonry-Inspired 3D Grid -->
+          <div class="gallery-grid" id="gallery-grid" aria-live="polite">
+            <!-- Gallery cards injected dynamically -->
+          </div>
+
+          <!-- Dynamic Empty State (No Results / No Favourites) -->
+          <div class="gallery-empty" id="gallery-empty" hidden>
+            <div class="empty-icon-wrap" id="empty-icon-wrap" aria-hidden="true">
+              <i data-lucide="image-off"></i>
+            </div>
+            <h3 class="empty-title" id="empty-title">No matching visuals found</h3>
+            <p class="empty-desc" id="empty-desc">
+              Try adjusting your search keywords or switching back to all categories.
+            </p>
+            <button type="button" class="btn-primary" id="empty-reset-btn">
+              <span>Browse All Images</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- About the Gallery Section -->
+      <section class="about-section" id="about" aria-labelledby="about-heading">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <span class="section-kicker">Architecture &amp; Craft</span>
+              <h2 class="section-title" id="about-heading">Built Beyond Flat Thumbnails</h2>
+            </div>
+            <p class="section-desc">
+              NEXUS 3D combines genuine WebGL depth with clean semantic web engineering—keeping
+              every interaction crisp, accessible, and responsive across viewports.
+            </p>
+          </div>
+
+          <div class="about-grid">
+            <article class="about-card gs-about-card">
+              <div class="about-icon" aria-hidden="true">
+                <i data-lucide="box"></i>
+              </div>
+              <h3 class="about-card-title">True Three.js Spatial Stage</h3>
+              <p class="about-card-text">
+                Floating 3D photography cards and dual-depth particle fields respond smoothly to
+                pointer parallax, automatically pausing when hidden or out of view, with a clean CSS
+                3D fallback if WebGL is unavailable.
+              </p>
+            </article>
+
+            <article class="about-card gs-about-card">
+              <div class="about-icon" aria-hidden="true">
+                <i data-lucide="sliders-horizontal"></i>
+              </div>
+              <h3 class="about-card-title">Real-Time Curation &amp; Lightbox</h3>
+              <p class="about-card-text">
+                Category filtering, instant title and category search, deterministic sorting, and
+                persistent favourites work together seamlessly—carrying your filtered sequence directly
+                into the keyboard- &amp; swipe-ready full-screen lightbox.
+              </p>
+            </article>
+
+            <article class="about-card gs-about-card">
+              <div class="about-icon" aria-hidden="true">
+                <i data-lucide="shield-check"></i>
+              </div>
+              <h3 class="about-card-title">Open Attribution &amp; Accessibility</h3>
+              <p class="about-card-text">
+                Every photograph is verified under Public Domain, NASA, or Creative Commons
+                licenses with explicit creator attribution, semantic ARIA landmarks, focus management,
+                and full <code>prefers-reduced-motion</code> support.
+              </p>
+            </article>
+          </div>
+
+          <div class="about-tech-strip">
+            <span class="results-meta">Engineered for <strong>CodeAlpha Frontend Internship — Task 1</strong></span>
+            <div class="tech-badges" aria-label="Technology stack">
+              <span class="tech-badge">HTML5</span>
+              <span class="tech-badge">CSS3 Grid &amp; Glassmorphism</span>
+              <span class="tech-badge">ES6+ Modules</span>
+              <span class="tech-badge">Three.js WebGL</span>
+              <span class="tech-badge">GSAP Motion</span>
+              <span class="tech-badge">Vite</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Elegant Footer -->
+    <footer class="site-footer" id="site-footer">
+      <div class="container">
+        <div class="footer-top">
+          <div>
+            <a href="#hero" class="brand-lockup">
+              <span class="brand-emblem" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M12 2.5L20.5 7.4V16.6L12 21.5L3.5 16.6V7.4L12 2.5Z"
+                    stroke="url(#footerLogoGrad)"
+                    stroke-width="1.8"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M12 12L20.5 7.4M12 12V21.5M12 12L3.5 7.4"
+                    stroke="url(#footerLogoGrad)"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                  />
+                  <defs>
+                    <linearGradient id="footerLogoGrad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+                      <stop stop-color="#8B5CF6" />
+                      <stop offset="1" stop-color="#22D3EE" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </span>
+              <span class="brand-text">
+                <span class="brand-name">NEXUS 3D</span>
+                <span class="brand-sub">Explore Beyond the Frame</span>
+              </span>
+            </a>
+            <p class="footer-tagline">
+              An interactive 3D visual gallery crafting a cinematic showcase across nature,
+              architecture, technology, deep space, abstract forms, and wildlife.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="footer-heading">Navigation</h3>
+            <ul class="footer-nav-list">
+              <li><a href="#hero" class="footer-nav-link">3D Hero Showcase</a></li>
+              <li><a href="#gallery" class="footer-nav-link">Interactive Gallery</a></li>
+              <li><a href="#about" class="footer-nav-link">About NEXUS 3D</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="footer-heading">Photography Attribution &amp; Licenses</h3>
+            <p class="footer-attribution-note">
+              All images originate from verified NASA Public Domain archives and Wikimedia Commons
+              open-licensed contributors (CC0, Public Domain, CC BY, CC BY-SA). Downloads are
+              enabled strictly for works whose license permits redistribution.
+            </p>
+            <details class="credits-details">
+              <summary>
+                <span>View All 24 Creator Credits &amp; Sources</span>
+                <i data-lucide="chevron-down" aria-hidden="true"></i>
+              </summary>
+              <ul class="credits-list" id="footer-credits-list"></ul>
+            </details>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>&copy; 2026 NEXUS 3D &bull; Crafted by Mohan A. for CodeAlpha Internship</span>
+          <span>Press <kbd>/</kbd> to search &bull; <kbd>Esc</kbd> to close viewer</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Full-Screen Lightbox Dialog -->
+    <div
+      class="lightbox"
+      id="lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="lightbox-title"
+      aria-describedby="lightbox-desc"
+      hidden
+    >
+      <div class="lightbox-topbar">
+        <div class="lightbox-meta-pills">
+          <span class="lightbox-cat-pill" id="lightbox-category">Space</span>
+          <span class="lightbox-counter" id="lightbox-counter">01 / 24</span>
+        </div>
+
+        <div class="lightbox-actions">
+          <button
+            type="button"
+            class="lb-icon-btn"
+            id="lightbox-fav-btn"
+            aria-pressed="false"
+            aria-label="Toggle favourite"
+          >
+            <i data-lucide="heart" aria-hidden="true"></i>
+            <span class="lb-btn-text">Favourite</span>
+          </button>
+
+          <button
+            type="button"
+            class="lb-icon-btn"
+            id="lightbox-zoom-btn"
+            aria-pressed="false"
+            aria-label="Toggle image zoom"
+          >
+            <i data-lucide="zoom-in" aria-hidden="true"></i>
+            <span class="lb-btn-text">Zoom</span>
+          </button>
+
+          <a
+            href="#"
+            class="lb-icon-btn"
+            id="lightbox-download-btn"
+            download
+            aria-label="Download open-licensed photograph"
+          >
+            <i data-lucide="download" aria-hidden="true"></i>
+            <span class="lb-btn-text">Download</span>
+          </a>
+
+          <button
+            type="button"
+            class="lb-icon-btn lb-close-btn"
+            id="lightbox-close-btn"
+            aria-label="Close image viewer"
+          >
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="lightbox-stage" id="lightbox-stage">
+        <button
+          type="button"
+          class="lightbox-nav-btn"
+          id="lightbox-prev"
+          aria-label="Previous image"
+        >
+          <i data-lucide="chevron-left" aria-hidden="true"></i>
+        </button>
+
+        <figure class="lightbox-figure">
+          <img src="" alt="" class="lightbox-img" id="lightbox-img" />
+        </figure>
+
+        <button
+          type="button"
+          class="lightbox-nav-btn"
+          id="lightbox-next"
+          aria-label="Next image"
+        >
+          <i data-lucide="chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="lightbox-caption">
+        <div class="lightbox-caption-main">
+          <h2 class="lightbox-title" id="lightbox-title">Artwork Title</h2>
+          <p class="lightbox-desc" id="lightbox-desc">Artwork description.</p>
+        </div>
+        <div class="lightbox-attribution">
+          <span id="lightbox-artist">Creator: Unknown</span>
+          <span id="lightbox-license">License: Public Domain</span>
+          <a
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="lightbox-source-link"
+            id="lightbox-source-link"
+          >
+            View Original Source
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back-to-Top Floating Button -->
+    <button
+      type="button"
+      class="back-to-top"
+      id="back-to-top"
+      aria-label="Back to top"
+    >
+      <i data-lucide="arrow-up" aria-hidden="true"></i>
+    </button>
+
+    <!-- Live Toast Region -->
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="./src/js/main.js"></script>
+  </body>
+</html>
